@@ -3,11 +3,13 @@ import { getCollection, render } from 'astro:content';
 import Layout from '../../components/Layout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import { getArticleCategory } from '../../content/article-categories';
+import { siteData } from '../../content/site-data';
+import { isArticleVisible } from '../../content/article-visibility.mjs';
 
 export async function getStaticPaths() {
 	const entries = await getCollection('articles');
 	return entries
-		.filter((article) => import.meta.env.DEV || !article.data.draft)
+		.filter(isArticleVisible)
 		.map((article) => ({ params: { id: article.id }, props: { article } }));
 }
 
@@ -15,10 +17,18 @@ const { article } = Astro.props;
 const { Content } = await render(article);
 const category = getArticleCategory(article.data.category);
 const relatedArticles = (await getCollection('articles'))
-	.filter((entry) => entry.id !== article.id && entry.data.category === article.data.category && (import.meta.env.DEV || !entry.data.draft))
+	.filter((entry) => entry.id !== article.id && entry.data.category === article.data.category && isArticleVisible(entry))
 	.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf())
 	.slice(0, 2);
 const articleURL = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : Astro.url.href;
+const articleImageURL = article.data.image && Astro.site ? new URL(article.data.image, Astro.site).href : article.data.image;
+const whatsappURL = `https://wa.me/${siteData.whatsapp}`;
+const formatDate = (date: Date) => new Intl.DateTimeFormat('he-IL', {
+	day: 'numeric',
+	month: 'long',
+	year: 'numeric',
+}).format(date);
+const modifiedAt = article.data.updatedAt || article.data.publishedAt;
 const articleSchema = {
 	'@context': 'https://schema.org',
 	'@type': 'Article',
@@ -28,6 +38,8 @@ const articleSchema = {
 	dateModified: (article.data.updatedAt || article.data.publishedAt).toISOString(),
 	inLanguage: 'he-IL',
 	mainEntityOfPage: articleURL,
+	...(articleImageURL ? { image: articleImageURL } : {}),
+	...(category ? { articleSection: category.name } : {}),
 	author: { '@type': 'Person', name: 'נעמה טירן', url: 'https://naamatiran.com/about/' },
 	publisher: { '@type': 'Organization', name: 'נעמה טירן', url: 'https://naamatiran.com/' },
 };
@@ -47,6 +59,14 @@ const articleSchema = {
 				{article.data.draft && <div class="inline-block rounded-full bg-white/70 px-4 py-1 text-sm text-burgundy mb-4">טיוטה מקומית — אינה מפורסמת</div>}
 				<h1 class="text-balance mb-5">{article.data.title}</h1>
 				<p class="text-base md:text-lg leading-relaxed">{article.data.excerpt}</p>
+				<p class="mt-4 text-sm md:text-base text-charcoal/75">
+					מאת <a class="underline underline-offset-4" href="/about/">נעמה טירן</a>
+					<span aria-hidden="true"> · </span>
+					<time datetime={article.data.publishedAt.toISOString()}>פורסם {formatDate(article.data.publishedAt)}</time>
+					{article.data.updatedAt && article.data.updatedAt.valueOf() !== article.data.publishedAt.valueOf() && (
+						<><span aria-hidden="true"> · </span><time datetime={modifiedAt.toISOString()}>עודכן {formatDate(modifiedAt)}</time></>
+					)}
+				</p>
 			</header>
 
 			{article.data.image && (
@@ -59,6 +79,12 @@ const articleSchema = {
 				<Content />
 			</div>
 
+			<div class="scroll-reveal fade-up cta-width text-center mt-8 md:mt-10">
+				<p class="text-base md:text-lg leading-relaxed mb-5">אם משהו במאמר נגע בך ועולה שאלה לגבי התאמה לטיפול, אפשר לפנות אליי ב־WhatsApp. אין צורך לפרט הכול בהודעה הראשונה.</p>
+				<a class="btn-primary inline-flex" href={whatsappURL} target="_blank" rel="noopener noreferrer">לשיחת היכרות ב־WhatsApp</a>
+				<div class="mt-5"><a class="text-burgundy underline underline-offset-4" href="/articles/">חזרה למאמרים</a></div>
+			</div>
+
 			{relatedArticles.length > 0 && (
 				<section class="max-w-5xl mx-auto mt-9 md:mt-12" aria-labelledby="related-articles-title">
 					<h2 id="related-articles-title" class="scroll-reveal fade-up text-burgundy text-center mb-6">להמשך הקריאה</h2>
@@ -67,12 +93,6 @@ const articleSchema = {
 					</div>
 				</section>
 			)}
-
-			<div class="scroll-reveal fade-up cta-width text-center mt-8 md:mt-10">
-				<p class="text-base md:text-lg leading-relaxed mb-5">אם עולה שאלה לגבי התאמה לטיפול, אפשר לפנות לשיחת היכרות קצרה וללא התחייבות.</p>
-				<a class="btn-primary inline-flex" href="/contact/">לפרטים על שיחת ההיכרות</a>
-				<div class="mt-5"><a class="text-burgundy underline underline-offset-4" href="/articles/">חזרה למאמרים</a></div>
-			</div>
 		</div>
 	</article>
 </Layout>

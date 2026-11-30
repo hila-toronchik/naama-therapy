@@ -1,7 +1,9 @@
 # build output
 dist/
+dist-preview/
 # generated types
 .astro/
+.netlify/
 
 # dependencies
 node_modules/

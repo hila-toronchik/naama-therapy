@@ -3,12 +3,13 @@ import { getCollection } from 'astro:content';
 import Layout from '../../components/Layout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import { articleCategories } from '../../content/article-categories';
+import { isArticleVisible } from '../../content/article-visibility.mjs';
 
 const entries = await getCollection('articles');
-const hasPublishedArticles = entries.some((article) => !article.data.draft);
 const articles = entries
-	.filter((article) => import.meta.env.DEV || !article.data.draft)
+	.filter(isArticleVisible)
 	.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
+const hasPublishedArticles = articles.length > 0;
 
 const categories = articleCategories.map((category) => ({
 	...category,

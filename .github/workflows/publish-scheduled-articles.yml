@@ -1,0 +1,30 @@
+name: Publish scheduled articles
+
+on:
+  schedule:
+    - cron: '5 8 * * 4'
+      timezone: 'Asia/Jerusalem'
+  workflow_dispatch:
+
+concurrency:
+  group: publish-scheduled-articles
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  trigger-site-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Trigger the connected Netlify build
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: publish scheduled articles"
+          git push origin HEAD:main

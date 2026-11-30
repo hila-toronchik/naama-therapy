@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../../../components/Layout.astro';
 import ArticleCard from '../../../components/ArticleCard.astro';
 import { articleCategories } from '../../../content/article-categories';
+import { isArticleVisible } from '../../../content/article-visibility.mjs';
 
 export function getStaticPaths() {
 	return articleCategories.map((category) => ({ params: { category: category.slug }, props: { category } }));
@@ -11,9 +12,9 @@ export function getStaticPaths() {
 const { category } = Astro.props;
 const entries = await getCollection('articles');
 const articles = entries
-	.filter((article) => article.data.category === category.slug && (import.meta.env.DEV || !article.data.draft))
+	.filter((article) => article.data.category === category.slug && isArticleVisible(article))
 	.sort((a, b) => b.data.publishedAt.valueOf() - a.data.publishedAt.valueOf());
-const hasPublishedArticles = entries.some((article) => article.data.category === category.slug && !article.data.draft);
+const hasPublishedArticles = articles.length > 0;
 ---
 
 <Layout
