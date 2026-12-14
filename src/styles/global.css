@@ -156,9 +156,9 @@
 		pointer-events: none;
 	}
 
-	main a:focus-visible,
-	main button:focus-visible,
-	main summary:focus-visible {
+	a:focus-visible,
+	button:focus-visible,
+	summary:focus-visible {
 		outline: 3px solid var(--burgundy);
 		outline-offset: 3px;
 	}

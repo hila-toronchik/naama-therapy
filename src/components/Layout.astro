@@ -100,8 +100,9 @@ const structuredData = {
 		<script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
 	</head>
 	<body>
+		<a href="#main-content" class="skip-to-content">דילוג לתוכן המרכזי</a>
 		<Navigation />
-		<main>
+		<main id="main-content" tabindex="-1">
 			<slot />
 		</main>
 		<Footer />
@@ -113,3 +114,17 @@ const structuredData = {
 		<script src="../scripts/scroll-reveal.js"></script>
 	</body>
 </html>
+
+<style>
+	.skip-to-content {
+		position: fixed;
+		inset-inline-start: 1rem;
+		top: 1rem;
+		z-index: 200;
+		padding: .75rem 1rem;
+		background: white;
+		color: var(--burgundy);
+		transform: translateY(-200%);
+	}
+	.skip-to-content:focus { transform: translateY(0); }
+</style>

@@ -10,40 +10,35 @@ import Layout from '../components/Layout.astro';
 				<div class="space-y-6 leading-relaxed">
 					<section>
 						<h2 class="text-burgundy mb-2">מידע כללי</h2>
-						<p>האתר מספק מידע על טיפול רגשי ועל אפשרויות ליצירת קשר עם נעמה טירן. אין באתר טופס פנייה, ואין צורך למסור בו מידע אישי או רגיש.</p>
+						<p>האתר מופעל בידי נעמה טירן, מטפלת רגשית ובעלת השליטה במידע הנאסף במסגרת פעילות האתר. האתר מספק מידע על טיפול רגשי, מאמרים וסדנאות. אין באתר טופס פנייה פעיל או סליקה. מסירת פרטים לצורך פנייה היא מרצון; ללא פרטי קשר מתאימים ייתכן שלא אוכל להשיב לפנייה.</p>
 					</section>
 					<section>
 						<h2 class="text-burgundy mb-2">יצירת קשר</h2>
-						<p>פנייה באמצעות WhatsApp, טלפון או אימייל נעשית דרך השירות שבחרת ובכפוף למדיניות הפרטיות שלו. בהודעה הראשונה אין צורך לפרט בהרחבה או לשתף מידע אישי ורגיש.</p>
+						<p>בעת פנייה באמצעות WhatsApp, טלפון או אימייל עשויים להתקבל שם, פרטי קשר ותוכן הפנייה לצורך מענה, בירור התאמה או תיאום שירות. שירותים אלה פועלים גם לפי מדיניות הפרטיות שלהם. בהודעה הראשונה אין צורך לשתף מידע רפואי או אישי רגיש.</p>
 					</section>
 					<section>
 						<h2 class="text-burgundy mb-2">מדידת השימוש באתר</h2>
-						<p>Google Analytics מופעל רק לאחר אישור מפורש. המדידה נועדה להבין שימוש כללי באתר ולמדוד פעולות כגון צפייה בעמודים ולחיצה על קישורי WhatsApp, טלפון, אימייל ורשתות חברתיות. תוכן הודעות, סיבת הפנייה ומידע שנמסר במסגרת טיפול אינם נשלחים למערכת המדידה. אפשר להמשיך להשתמש באתר גם ללא אישור מדידה.</p>
+						<p>Google Analytics מופעל רק לאחר הסכמה. הוא עשוי לעבד מזהי דפדפן ועוגיות, מידע טכני, מקורות הגעה, צפיות ופעולות באתר, לרבות לחיצות על קישורי יצירת קשר. תוכן ההודעות ומידע שנמסר במסגרת טיפול אינם נשלחים באופן יזום באמצעות אירועי המדידה. אפשר לגלוש גם ללא הסכמה ולשנות את הבחירה בכל עת.</p>
 						<button id="withdraw-analytics-consent" type="button" class="mt-4 text-burgundy underline underline-offset-4">
 							ביטול הסכמה למדידה
 						</button>
 						<p id="withdraw-analytics-status" class="mt-2 text-sm text-charcoal/75" aria-live="polite"></p>
 					</section>
 					<section>
+						<h2 class="text-burgundy mb-2">ספקי שירות ושמירת מידע</h2>
+						<p>האתר מתארח ב־Netlify, שעשויה לעבד נתוני גישה טכניים לצורך תפעול ואבטחה. Google מספקת שירותי מדידה לאחר הסכמה, ושירותי התקשורת משמשים למענה לפניות. ספקים אלה עשויים לעבד מידע גם מחוץ לישראל. מידע נשמר לפי צורכי השירות והחובות החלות בדין, תוך נקיטת אמצעים סבירים להגנתו.</p>
+					</section>
+					<section>
+						<h2 class="text-burgundy mb-2">זכויות ופרטיות</h2>
+						<p>אפשר לפנות בבקשה לעיין במידע אישי המוחזק עליך או לבקש תיקון או מחיקה של מידע שאינו נכון, שלם, ברור או מעודכן, בהתאם לחוק. מדיניות זו עוסקת באתר ובפניות ראשוניות; הסדרי הפרטיות של הטיפול עצמו נמסרים במסגרת ההתקשרות הטיפולית.</p>
+					</section>
+					<section>
 						<h2 class="text-burgundy mb-2">יצירת קשר בנושא פרטיות</h2>
 						<p>לשאלה בנושא פרטיות או מידע באתר אפשר לפנות אל <a class="text-burgundy underline underline-offset-4" href="mailto:naatiran@gmail.com">naatiran@gmail.com</a>.</p>
+						<p class="mt-2 text-sm">עודכן לאחרונה: 6 בדצמבר 2026.</p>
 					</section>
 				</div>
 			</article>
 		</div>
 	</section>
 </Layout>
-
-<script>
-	const withdrawButton = document.getElementById('withdraw-analytics-consent');
-	const status = document.getElementById('withdraw-analytics-status');
-	withdrawButton?.addEventListener('click', () => {
-		try { localStorage.setItem('naama-analytics-consent', 'denied'); } catch {}
-		window['ga-disable-G-JGRKVF4FWG'] = true;
-		document.cookie.split(';').forEach((cookie) => {
-			const name = cookie.split('=')[0]?.trim();
-			if (name?.startsWith('_ga')) document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`;
-		});
-		if (status) status.textContent = 'ההסכמה בוטלה. המדידה הופסקה במכשיר ובדפדפן הזה.';
-	});
-</script>

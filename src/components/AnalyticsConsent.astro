@@ -25,14 +25,23 @@ const measurementId = 'G-JGRKVF4FWG';
 	const acceptButton = document.getElementById('analytics-consent-accept');
 	const declineButton = document.getElementById('analytics-consent-decline');
 	const settingsButton = document.getElementById('analytics-settings-button');
+	const disableKey = 'ga-disable-' + measurementId;
+	let allowed = false;
 
 	const loadAnalytics = () => {
+		allowed = true;
+		window[disableKey] = false;
 		if (document.getElementById('google-analytics-script')) return;
 
 		window.dataLayer = window.dataLayer || [];
 		window.gtag = function gtag(){ window.dataLayer.push(arguments); };
 		window.gtag('js', new Date());
-		window.gtag('config', measurementId, { anonymize_ip: true });
+		window.gtag('config', measurementId, {
+			anonymize_ip: true, allow_google_signals: false,
+			allow_ad_personalization_signals: false,
+			page_location: window.location.origin + window.location.pathname,
+			page_referrer: document.referrer ? new URL(document.referrer).origin : ''
+		});
 
 		const script = document.createElement('script');
 		script.id = 'google-analytics-script';
@@ -60,12 +69,29 @@ const measurementId = 'G-JGRKVF4FWG';
 		loadAnalytics();
 	});
 
-	declineButton?.addEventListener('click', () => saveChoice('denied'));
+	const withdrawConsent = () => {
+		allowed = false;
+		window[disableKey] = true;
+		saveChoice('denied');
+		document.cookie.split(';').forEach(cookie => {
+			const name = cookie.split('=')[0]?.trim();
+			if (name?.startsWith('_ga')) {
+				document.cookie = name + '=; Max-Age=0; path=/; SameSite=Lax';
+				document.cookie = name + '=; Max-Age=0; path=/; domain=' + window.location.hostname + '; SameSite=Lax';
+			}
+		});
+	};
+	declineButton?.addEventListener('click', withdrawConsent);
+	document.getElementById('withdraw-analytics-consent')?.addEventListener('click', () => {
+		withdrawConsent();
+		const status = document.getElementById('withdraw-analytics-status');
+		if (status) status.textContent = 'ההסכמה בוטלה. המדידה הופסקה בדפדפן הזה.';
+	});
 	settingsButton?.addEventListener('click', () => banner?.classList.remove('hidden'));
 
 	const reportedScrollDepths = new Set();
 	const reportScrollDepth = () => {
-		if (!window.gtag) return;
+		if (!allowed || !window.gtag) return;
 		const available = document.documentElement.scrollHeight - window.innerHeight;
 		if (available <= 0) return;
 		const depth = Math.round((window.scrollY / available) * 100);
@@ -79,7 +105,7 @@ const measurementId = 'G-JGRKVF4FWG';
 	window.addEventListener('scroll', reportScrollDepth, { passive: true });
 
 	document.addEventListener('click', (event) => {
-		if (!window.gtag) return;
+		if (!allowed || !window.gtag) return;
 		const link = event.target instanceof Element ? event.target.closest('a') : null;
 		if (!link) return;
 		const href = link.getAttribute('href') || '';
