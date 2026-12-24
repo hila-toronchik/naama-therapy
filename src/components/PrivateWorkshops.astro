@@ -1,0 +1,41 @@
+---
+import { siteData } from '../content/site-data';
+const items = [
+ ['vision','לוח חזון בקולאז׳','מה הייתי רוצה שיקרה בחיים שלי? נתחיל בכתיבה קצרה, נדפדף במגזינים ונאסוף מילים ותמונות שמושכות את העין. נרכיב מהן לוח אישי שאפשר לתלות בבית.',[225,450,550,750]],
+ ['values','מובייל ערכים אישי','אילו מילים היית רוצה לראות בכל פעם שנכנסים הביתה? נבחר ערכים שחשובים לנו, ניצור תליונים מדאס ונשלב אותם עם חרוזים וחוטים על ענף טבעי.',[250,450,600,750]],
+ ['flowers','שזירת זר פרחים','איך מחזיקים את הפרחים ביד ומוסיפים בכל פעם עוד גבעול עד שנוצר זר? אלמד אתכם לשזור בטכניקת הספירלה. כל אחת ואחד ייקחו הביתה זר משלהם ויוכלו לשזור שוב בבית.',[]],
+ ['tree','העץ שבי','נתחיל בדמיון מודרך קצר ונגלה מה מחזיק אותנו גם בתקופות של שינוי. נבטא את זה ברישום ונעבור מהדף לבניית עץ אישי מענפים, עלים וחמר או דאס.',[280,480,630,800]],
+ ['album','אלבום אישי','בחרו 8–12 תמונות מודפסות מטיול, מתקופה בחיים או של אדם אהוב. אני אביא את האלבום ואת חומרי היצירה. נעצב את הדפים בניירות, בגזירות ובכמה מילים שיזכירו מה קרה ברגע שצולם.',[280,480,660,840]],
+ ['texture','תמונת טקסטורה על קנבס','ננסה למרוח חומר, לחרוץ בו קווים ולראות איך האור נופל על התבליט. כל אחד ייצור תמונה על קנבס וייקח אותה הביתה לייבוש. כדאי לפנות לה מקום שטוח ברכב.',[350,600,810,1040]],
+ ['pots','ציור על עציצים ושתילה','נתחיל בעציץ חלק ונצייר עליו ביד חופשית. אחרי שניתן לצבע להתייבש, נמלא את העציץ באדמה ונשתול בו צמח שימשיך לגדול בבית.',[250,360,495,640]]
+] as const;
+---
+<div class="catalog">
+ {items.map(([id,title,body,prices],i)=>(
+  <article id={id}>
+   <img src={'/images/workshops/'+(i===0?'framed-collages.jpg':id+'.webp')} alt={id==='tree'?'המחשה של יצירת עצים סביב שולחן':title} loading={i===0?'eager':'lazy'}/>
+   <div class="info">
+    <h2 class="text-burgundy text-2xl">{title}</h2>
+    <p>{body}</p>
+    <div class="rates">
+     {prices.length ? <>
+      <span>{id==='pots'?'כשעה וחצי':'כשעתיים'} · מחיר כולל לפי מספר משתתפים</span>
+      <dl>{prices.map((price,j)=><div><dt>{['יחיד','זוג','שלושה','ארבעה'][j]}</dt><dd>{price} ₪</dd></div>)}</dl>
+     </> : <p>לפרטים על משך הסדנה והמחיר לפי גודל הקבוצה, כתבו לי.</p>}
+    </div>
+    <a class="btn-primary" aria-label={'לתיאום בוואטסאפ – '+title} href={'https://wa.me/'+siteData.whatsapp+'?text='+encodeURIComponent('היי נעמה, אשמח לברר על סדנת '+title+' ולתאם מועד.')}>לתיאום בוואטסאפ</a>
+   </div>
+  </article>
+ ))}
+</div>
+<p class="text-center mt-4 mb-12 text-sm">התמונות להמחשה. בסדנת האלבום יש להביא תמונות מודפסות.</p>
+<style>
+.catalog{display:grid;gap:1.5rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}
+article{background:white;border-radius:1.4rem;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:7rem;box-shadow:0 4px 22px #522d2510}
+img{width:100%;aspect-ratio:3/2;object-fit:cover}
+.info{display:flex;flex:1;flex-direction:column;gap:.85rem;padding:clamp(1rem,2vw,1.5rem);line-height:1.65}
+.rates{margin-top:auto;font-size:.93rem}
+dl{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;padding:.6rem 0;background:#f6f5ee;border-radius:.7rem;margin-top:.45rem}
+dd{font-weight:bold;white-space:nowrap}
+@media(min-width:760px){article:first-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}article:first-child img{height:100%;min-height:0;max-height:440px}}
+</style>
